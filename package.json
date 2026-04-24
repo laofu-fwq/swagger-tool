@@ -1,0 +1,57 @@
+{
+  "name": "swagger-tool",
+  "productName": "Swagger 接口管理工具",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron:dev": "cross-env NODE_ENV=development electron .",
+    "electron:build": "vite build && electron-builder --win --dir"
+  },
+  "build": {
+    "appId": "com.swaggertool.app",
+    "electronVersion": "35.1.2",
+    "productName": "Swagger接口管理工具",
+    "directories": {
+      "output": "C:\\swagger-app"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*",
+      "electron/package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.5",
+    "cross-env": "^7.0.3",
+    "electron": "^35.1.2",
+    "electron-builder": "^25.1.8",
+    "typescript": "~5.9.3",
+    "vite": "^8.0.1"
+  },
+  "dependencies": {
+    "@element-plus/icons-vue": "^2.3.2",
+    "@vitejs/plugin-vue": "^6.0.5",
+    "axios": "^1.14.0",
+    "element-plus": "^2.13.6",
+    "idb": "^8.0.3",
+    "pinia": "^3.0.4",
+    "swagger-parser": "^10.0.3",
+    "vue-router": "^5.0.4",
+    "vuedraggable": "^4.1.0"
+  }
+}
