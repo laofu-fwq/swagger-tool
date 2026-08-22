@@ -2,6 +2,23 @@
    Design System — Dual-theme, Linear/Vercel/Raycast quality
    ═══════════════════════════════════════════════════════ */
 
+/* ── Fonts ─────────────────────────────────────────────
+   Inter / JetBrains Mono 由 @fontsource 本地打包（见 src/main.js），
+   只含 latin 子集，中文靠后面的 CJK 字体逐字符回退。
+   'Segoe UI' 必须排在 CJK 字体之前，否则西文会掉进雅黑，字形发歪。 */
+:root {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC',
+    'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco',
+    'PingFang SC', 'Microsoft YaHei', monospace;
+
+  /* 首页内容区宽度上限。顶栏和卡片区共用同一个值才能左右对齐 */
+  --content-max: 1440px;
+  --content-pad: 32px;
+  /* 滚动条宽度。内容区用 scrollbar-gutter 两侧留白，顶栏要补上等宽 padding 才对得齐 */
+  --scrollbar-w: 6px;
+}
+
 /* ── Light Theme (default) ─────────────────────────── */
 :root {
   --color-bg:             #EDF0F5;
@@ -124,8 +141,7 @@ body, #app,
 html, body {
   margin: 0;
   padding: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC',
-    'HarmonyOS Sans SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.6;
   color: var(--color-text-2);
@@ -137,7 +153,7 @@ html, body {
 }
 
 code, pre, .mono {
-  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Monaco', monospace;
+  font-family: var(--font-mono);
 }
 
 #app {
@@ -149,17 +165,18 @@ body {
   overflow: hidden;
 }
 
-/* HomeView needs to scroll, so use a wrapper approach */
+/* 首页整体不滚动，只让内容区滚动（见 HomeView 的 .home-body），
+   否则滚动条会一路贯穿到顶栏上面去 */
 .home-page {
   height: 100vh;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 
 
 
 /* ── Scrollbar ─────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar { width: var(--scrollbar-w); height: var(--scrollbar-w); }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
   background: var(--color-border-active);
@@ -194,7 +211,7 @@ kbd {
   border-radius: 4px;
   background: var(--color-surface-2);
   color: var(--color-text-4);
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   font-size: 11px;
   font-weight: 500;
   line-height: 1;
@@ -215,7 +232,7 @@ kbd {
   letter-spacing: 0.5px;
   line-height: 1;
   flex-shrink: 0;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
   text-transform: uppercase;
 }
 

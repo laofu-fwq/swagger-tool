@@ -188,6 +188,17 @@ function buildJsonFromSchema(schema, definitions, raw, depth = 0) {
   if (schema.type === 'array') {
     return [buildJsonFromSchema(schema.items, definitions, raw, depth + 1)]
   }
+
+  // 基础类型（string / integer / boolean / enum ...）没有 properties，
+  // 不在这里拦住就会掉进下面的对象分支，最终返回一个空的 {}。
+  // 典型表现：array<string> 被渲染成 [{}] 而不是 [""]
+  if (!schema.properties) {
+    if (schema.example !== undefined) return schema.example
+    if (schema.default !== undefined) return schema.default
+    if (schema.enum?.length) return schema.enum[0]
+    if (schema.type && schema.type !== 'object') return getDefaultValue(schema.type)
+  }
+
   const props = schema.properties || {}
   const result = {}
   for (const [key, prop] of Object.entries(props)) {
@@ -229,9 +240,12 @@ function getDefaultValue(type) {
  * 复制纯净内容请用 JSON.stringify
  */
 export function buildCommentedJson(fields, jsonObj, indentLevel = 0) {
-  if (!jsonObj || !fields) {
-    return jsonObj ? JSON.stringify(jsonObj, null, 2) : '{}'
-  }
+  if (jsonObj === null || jsonObj === undefined) return '{}'
+  // 基础类型直接序列化。注意不能用 !jsonObj 判空——'' / 0 / false 都是合法值，
+  // 否则 array<string> 的元素 "" 会被当成空值渲染成 {}
+  if (typeof jsonObj !== 'object') return JSON.stringify(jsonObj)
+  if (!fields) return JSON.stringify(jsonObj, null, 2)
+
   const indent = '  '.repeat(indentLevel)
   const innerIndent = '  '.repeat(indentLevel + 1)
   const fieldMap = buildFieldMap(fields)
@@ -242,8 +256,6 @@ export function buildCommentedJson(fields, jsonObj, indentLevel = 0) {
     const inner = buildCommentedJson(fields, item, indentLevel + 1)
     return `[\n${innerIndent}${inner}\n${indent}]`
   }
-
-  if (typeof jsonObj !== 'object') return JSON.stringify(jsonObj)
 
   const entries = Object.entries(jsonObj)
   if (!entries.length) return '{}'
@@ -269,10 +281,15 @@ export function buildCommentedJson(fields, jsonObj, indentLevel = 0) {
       valStr = JSON.stringify(val)
     }
 
-    return `${innerIndent}"${key}": ${valStr}${comment}`
+    // 正文和注释分开返回：逗号必须加在注释之前，
+    // 否则 join(',\n') 会拼成 `"a": "" // 说明,`，逗号跑进注释里
+    return { body: `${innerIndent}"${key}": ${valStr}`, comment }
   })
 
-  return `{\n${lines.join(',\n')}\n${indent}}`
+  const rendered = lines.map(
+    (l, i) => `${l.body}${i < lines.length - 1 ? ',' : ''}${l.comment}`
+  )
+  return `{\n${rendered.join('\n')}\n${indent}}`
 }
 
 function buildFieldMap(fields) {

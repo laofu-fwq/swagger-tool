@@ -463,7 +463,7 @@ function copyVar(key) {
   color: var(--color-text-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.75;
   resize: none;
@@ -513,7 +513,7 @@ function copyVar(key) {
 }
 
 .var-chip__key {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 10.5px;
   color: var(--color-primary);
   font-weight: 600;
@@ -571,7 +571,7 @@ function copyVar(key) {
   background: var(--color-code-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   line-height: 1.7;
   color: var(--color-text-2);
@@ -600,7 +600,7 @@ function copyVar(key) {
   outline: none;
   transition: all 0.15s;
   border: 1px solid transparent;
-  font-family: 'Inter', 'PingFang SC', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .footer-btn--primary {

@@ -7,7 +7,10 @@
       @layout-change="handleLayoutChange"
     />
 
+    <!-- home-body 通栏，只负责滚动（滚动条贴窗口右缘）；
+         宽度约束交给内层，这样内容居中而滚动条不会悬在内容边上 -->
     <div class="home-body">
+     <div class="home-body__inner">
       <!-- 全局搜索结果 -->
       <Transition name="fade">
         <div v-if="globalSearch" class="search-results">
@@ -97,6 +100,7 @@
           </draggable>
         </div>
       </div>
+     </div>
     </div>
 
     <AddSourceDialog
@@ -190,18 +194,28 @@ function gotoDetail(item) {
 </script>
 
 <style scoped>
+/* 顶栏固定、只有内容区滚动。和 DetailView 的 .detail-page / .detail-main 是同一套结构 */
 .home-page {
   height: 100vh;
   background: var(--color-bg);
   display: flex;
   flex-direction: column;
-  overflow-y: auto;
+  overflow: hidden;
 }
 
 .home-body {
   flex: 1;
-  padding: 28px 32px;
-  max-width: 1440px;
+  /* flex 子项默认 min-height:auto，不置 0 的话内容会把容器撑高而不是产生滚动条 */
+  min-height: 0;
+  overflow-y: auto;
+  /* 两侧都预留滚动条宽度：一是让居中基准和顶栏一致（否则差半个滚动条宽），
+     二是滚动条出现/消失时内容不会左右跳动 */
+  scrollbar-gutter: stable both-edges;
+}
+
+.home-body__inner {
+  padding: 28px var(--content-pad);
+  max-width: var(--content-max);
   width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
@@ -240,7 +254,7 @@ function gotoDetail(item) {
   border-radius: 10px;
   font-size: 11px;
   font-weight: 600;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -371,7 +385,7 @@ function gotoDetail(item) {
 /* method-badge uses global styles from style.css */
 
 .result-path {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 13px;
   color: var(--color-text-1);
   font-weight: 500;

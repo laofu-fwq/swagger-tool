@@ -120,7 +120,7 @@ onMounted(() => {
   min-width: 36px;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
 }
 
 .find-nav-btn,

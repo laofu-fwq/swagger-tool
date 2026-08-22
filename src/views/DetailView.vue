@@ -261,7 +261,7 @@
                         <el-icon v-if="copiedKey !== iface.id + '-req'"><CopyDocument /></el-icon>
                         <el-icon v-else><Select /></el-icon>
                       </button>
-                      <pre v-html="highlightJson(buildAnnotatedJson(iface.requestBody.fields, iface.requestBody.json))"></pre>
+                      <JsonViewer :text="buildAnnotatedJson(iface.requestBody.fields, iface.requestBody.json)" />
                       <button class="json-expand-btn" @click="toggleExpandPanel(iface.id + '-req')">
                         <el-icon :size="12"><component :is="expandedPanels.has(iface.id + '-req') ? ArrowUp : ArrowDown" /></el-icon>
                         {{ expandedPanels.has(iface.id + '-req') ? '收起' : '展开' }}
@@ -279,7 +279,7 @@
                           <el-icon><CopyDocument /></el-icon> 复制
                         </button>
                       </div>
-                      <pre class="mock-code" v-html="highlightJson(formatJson(getMockData(iface.id, 'req', iface.requestBody.fields)))"></pre>
+                      <div class="mock-code"><JsonViewer :text="formatJson(getMockData(iface.id, 'req', iface.requestBody.fields))" /></div>
                     </div>
                   </template>
                 </div>
@@ -326,7 +326,7 @@
                         <el-icon v-if="copiedKey !== iface.id + '-res'"><CopyDocument /></el-icon>
                         <el-icon v-else><Select /></el-icon>
                       </button>
-                      <pre v-html="highlightJson(buildAnnotatedJson(iface.responses.fields, iface.responses.json))"></pre>
+                      <JsonViewer :text="buildAnnotatedJson(iface.responses.fields, iface.responses.json)" />
                       <button class="json-expand-btn" @click="toggleExpandPanel(iface.id + '-res')">
                         <el-icon :size="12"><component :is="expandedPanels.has(iface.id + '-res') ? ArrowUp : ArrowDown" /></el-icon>
                         {{ expandedPanels.has(iface.id + '-res') ? '收起' : '展开' }}
@@ -344,7 +344,7 @@
                           <el-icon><CopyDocument /></el-icon> 复制
                         </button>
                       </div>
-                      <pre class="mock-code" v-html="highlightJson(formatJson(getMockData(iface.id, 'res', iface.responses.fields)))"></pre>
+                      <div class="mock-code"><JsonViewer :text="formatJson(getMockData(iface.id, 'res', iface.responses.fields))" /></div>
                     </div>
                   </template>
                 </div>
@@ -407,6 +407,7 @@ import { useSwaggerStore } from '../store/useSwaggerStore'
 import { useTemplateStore } from '../store/useTemplateStore'
 import { useFavoriteStore } from '../store/useFavoriteStore'
 import { buildCommentedJson } from '../utils/swaggerParser'
+import JsonViewer from '../components/JsonViewer.vue'
 import { generateMock } from '../utils/mockGenerator'
 import { renderApiCode } from '../utils/templateRenderer'
 import FieldTable from '../components/FieldTable.vue'
@@ -594,30 +595,6 @@ function buildAnnotatedJson(fields, json) {
   } catch {
     return JSON.stringify(json, null, 2)
   }
-}
-
-// JSON 语法高亮（正则替换）
-function highlightJson(str) {
-  if (!str) return ''
-  return str
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(
-      /(\/\/ .+)/g,
-      '<span class="jc-comment">$1</span>'
-    )
-    .replace(
-      /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*")\s*:/g,
-      '<span class="jc-key">$1</span>:'
-    )
-    .replace(
-      /:\s*("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*")/g,
-      ': <span class="jc-string">$1</span>'
-    )
-    .replace(/:\s*(\b(true|false)\b)/g, ': <span class="jc-bool">$1</span>')
-    .replace(/:\s*(\bnull\b)/g, ': <span class="jc-null">$1</span>')
-    .replace(/:\s*(-?\d+\.?\d*)/g, ': <span class="jc-number">$1</span>')
 }
 
 function formatJson(obj) {
@@ -973,7 +950,7 @@ onBeforeUnmount(() => {
 .search-input :deep(.el-input__wrapper.is-focus) { box-shadow: 0 0 0 2px var(--color-primary) !important; background: var(--color-surface) !important; }
 .search-input :deep(.el-input__inner) { font-size: 13px; }
 
-.search-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid var(--color-border-hover); border-radius: 4px; font-size: 11px; color: var(--color-text-4); background: var(--color-surface-2); font-family: 'Inter', sans-serif; font-style: normal; line-height: 1; pointer-events: none; }
+.search-kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 4px; border: 1px solid var(--color-border-hover); border-radius: 4px; font-size: 11px; color: var(--color-text-4); background: var(--color-surface-2); font-family: var(--font-sans); font-style: normal; line-height: 1; pointer-events: none; }
 
 .expand-text-btn, .refresh-btn {
   display: inline-flex; align-items: center; gap: 5px; padding: 5px 12px;
@@ -996,7 +973,7 @@ onBeforeUnmount(() => {
 .changelog-badge {
   display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px;
   padding: 0 5px; background: var(--color-warning); color: #fff; border-radius: 9px;
-  font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums;
+  font-size: 11px; font-weight: 700; font-family: var(--font-mono); font-variant-numeric: tabular-nums;
 }
 
 /* ── Content ── */
@@ -1029,7 +1006,7 @@ onBeforeUnmount(() => {
 
 .sidebar-item__count {
   flex-shrink: 0; font-size: 11px; color: var(--color-text-4); background: var(--color-surface-2);
-  border-radius: 4px; padding: 1px 6px; font-weight: 500; font-family: 'JetBrains Mono', monospace;
+  border-radius: 4px; padding: 1px 6px; font-weight: 500; font-family: var(--font-mono);
   min-width: 20px; text-align: center; font-variant-numeric: tabular-nums;
 }
 .sidebar-item.active .sidebar-item__count { background: var(--color-primary-muted); color: var(--color-primary); }
@@ -1055,7 +1032,7 @@ onBeforeUnmount(() => {
 
 /* method-badge uses global styles */
 
-.iface-path { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: var(--color-text-1); font-weight: 500; flex-shrink: 0; letter-spacing: -0.01em; }
+.iface-path { font-family: var(--font-mono); font-size: 13px; color: var(--color-text-1); font-weight: 500; flex-shrink: 0; letter-spacing: -0.01em; }
 .iface-summary { font-size: 12px; color: var(--color-text-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .deprecated-tag {
@@ -1079,7 +1056,7 @@ onBeforeUnmount(() => {
   background: var(--color-surface); color: var(--color-text-3); font-size: 11px; font-weight: 500;
   cursor: pointer; outline: none; white-space: nowrap; transition: all 0.15s;
 }
-.curl-btn { font-family: 'JetBrains Mono', monospace; font-weight: 600; letter-spacing: 0.02em; }
+.curl-btn { font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.02em; }
 .export-btn:hover, .curl-btn:hover { border-color: var(--color-border-active); color: var(--color-text-1); background: var(--color-surface-2); }
 .export-btn:active, .curl-btn:active { transform: scale(0.97); }
 .curl-btn .el-icon { font-size: 11px; }
@@ -1098,7 +1075,7 @@ onBeforeUnmount(() => {
 .param-panel { padding: 12px 14px; min-width: 0; overflow: hidden; }
 .param-panel--request { border-right: 1px solid var(--color-border); }
 .param-panel__header { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
-.param-panel__title { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--color-text-2); letter-spacing: 0; flex: 1; font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', 'Inter', sans-serif; }
+.param-panel__title { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--color-text-2); letter-spacing: 0; flex: 1; font-family: var(--font-sans); }
 
 .panel-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .panel-dot--blue { background: var(--color-primary); }
@@ -1122,17 +1099,7 @@ onBeforeUnmount(() => {
   padding: 12px 14px 6px; min-height: 60px; max-height: 300px; border: 1px solid var(--color-border);
   overflow-x: auto; overflow-y: auto;
 }
-.json-preview pre {
-  margin: 0; font-size: 12px; font-family: 'JetBrains Mono', monospace; line-height: 1.75;
-  white-space: pre; color: var(--color-text-2); padding-right: 40px;
-}
-
-.json-preview :deep(.jc-key)     { color: var(--color-code-key); }
-.json-preview :deep(.jc-string)  { color: var(--color-code-string); }
-.json-preview :deep(.jc-number)  { color: var(--color-code-number); }
-.json-preview :deep(.jc-bool)    { color: var(--color-code-bool); }
-.json-preview :deep(.jc-null)    { color: var(--color-code-null); }
-.json-preview :deep(.jc-comment) { color: var(--color-code-comment); font-style: normal; font-family: 'PingFang SC', 'HarmonyOS Sans SC', 'Microsoft YaHei', sans-serif; font-size: 12px; opacity: 0.85; }
+/* 语法配色和排版都在 JsonViewer.vue 内部，这里不再重复定义 */
 
 .code-copy-btn {
   position: sticky; float: right; top: 0; right: 0; margin-left: 8px; margin-bottom: -26px;
@@ -1192,15 +1159,8 @@ onBeforeUnmount(() => {
   cursor: pointer; outline: none; transition: all 0.15s;
 }
 .mock-action-btn:hover { background: var(--color-surface-2); color: var(--color-text-1); }
-.mock-code {
-  margin: 0; padding: 10px 14px; font-size: 12px; font-family: 'JetBrains Mono', monospace;
-  line-height: 1.75; white-space: pre; color: var(--color-text-2); overflow: auto; max-height: 300px;
-}
-.mock-code :deep(.jc-key)     { color: var(--color-code-key); }
-.mock-code :deep(.jc-string)  { color: var(--color-code-string); }
-.mock-code :deep(.jc-number)  { color: var(--color-code-number); }
-.mock-code :deep(.jc-bool)    { color: var(--color-code-bool); }
-.mock-code :deep(.jc-null)    { color: var(--color-code-null); }
+/* 只保留容器的滚动和留白，字体/配色由内部的 JsonViewer 负责 */
+.mock-code { margin: 0; padding: 10px 14px; overflow: auto; max-height: 300px; }
 
 /* ── Back to top ── */
 .back-to-top {

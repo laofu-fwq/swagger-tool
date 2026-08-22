@@ -1,5 +1,6 @@
 <template>
   <header class="top-bar">
+   <div class="top-bar__inner">
     <div class="top-bar__left">
       <div class="logo">
         <div class="logo-icon">
@@ -106,6 +107,7 @@
         @change="handleConfigImport"
       />
     </div>
+   </div>
   </header>
 </template>
 
@@ -177,7 +179,7 @@ function exportConfig() {
     _type: 'swagger-tool-config',
     _version: 1,
     templates: templateStore.templates,
-    sources: store.sources.map(({ id, name, url }) => ({ id, name, url })),
+    sources: store.sources.map(({ id, name, url, docsUrl }) => ({ id, name, url, docsUrl })),
     layout: store.layout,
   }
   const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' })
@@ -217,7 +219,8 @@ async function handleConfigImport(e) {
       for (const src of config.sources) {
         if (!src.url) continue
         if (existingIds.includes(src.id) || existingUrls.includes(src.url)) continue
-        await store.addSource({ name: src.name, url: src.url })
+        // 老版本配置文件没有 docsUrl，兜个空值
+        await store.addSource({ name: src.name, url: src.url, docsUrl: src.docsUrl || '' })
       }
     }
     // 导入布局
@@ -236,19 +239,30 @@ async function handleConfigImport(e) {
 </script>
 
 <style scoped>
+/* 通栏只负责背景和分隔线，内容由 __inner 收进和卡片区一致的宽度里，
+   否则宽屏下 logo 贴最左、按钮贴最右，和下方居中的卡片对不齐 */
 .top-bar {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 0 24px;
+  justify-content: center;
   height: 56px;
+  flex-shrink: 0;
+  /* 对齐内容区的 scrollbar-gutter 留白，否则窄窗下会差一个滚动条宽 */
+  padding: 0 var(--scrollbar-w);
   background: var(--color-nav-bg);
   backdrop-filter: blur(16px) saturate(180%);
   -webkit-backdrop-filter: blur(16px) saturate(180%);
   border-bottom: 1px solid var(--color-border);
-  position: sticky;
-  top: 0;
   z-index: 100;
+}
+
+.top-bar__inner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: var(--content-max);
+  padding: 0 var(--content-pad);
+  box-sizing: border-box;
 }
 
 .top-bar__left { flex-shrink: 0; }
@@ -276,7 +290,7 @@ async function handleConfigImport(e) {
   font-weight: 600;
   color: var(--color-text-1);
   letter-spacing: -0.01em;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-sans);
 }
 
 .logo-text span {
@@ -285,9 +299,12 @@ async function handleConfigImport(e) {
   margin-left: 1px;
 }
 
+/* 搜索框吃掉 logo 和右侧按钮之间的空间，宽屏下不再留一大段空白；
+   上限防止超宽屏拉成一条过长的输入框 */
 .top-bar__center {
-  flex: 1;
-  max-width: 400px;
+  flex: 1 1 auto;
+  min-width: 200px;
+  max-width: 560px;
 }
 
 .search-input { width: 100%; }

@@ -43,7 +43,7 @@ defineProps({
 }
 
 .field-name {
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-family: var(--font-mono);
   color: var(--color-primary);
   font-size: 12px;
   font-weight: 600;
@@ -55,7 +55,7 @@ defineProps({
 }
 
 .field-type {
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-family: var(--font-mono);
   color: var(--color-success);
   font-size: 12px;
   font-weight: 500;
@@ -69,6 +69,6 @@ defineProps({
 .field-example {
   color: var(--color-text-3);
   font-size: 11.5px;
-  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+  font-family: var(--font-mono);
 }
 </style>

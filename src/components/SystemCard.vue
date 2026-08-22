@@ -60,7 +60,17 @@
         <span>点击刷新加载数据</span>
       </div>
       <div v-else class="card-info">
-        <div class="info-url" v-if="source.url" :title="source.url">
+        <!-- 有 Swagger 网页地址就显示网页地址并可点击跳浏览器，没有则退回显示文档 JSON 地址 -->
+        <div
+          v-if="source.docsUrl"
+          class="info-url info-url--link"
+          :title="`点击在浏览器打开：${source.docsUrl}\n文档地址：${source.url}`"
+          @click.stop="handleOpenDocs"
+        >
+          <el-icon><Link /></el-icon>
+          <span>{{ source.docsUrl }}</span>
+        </div>
+        <div class="info-url" v-else-if="source.url" :title="source.url">
           <el-icon><Link /></el-icon>
           <span>{{ source.url }}</span>
         </div>
@@ -177,6 +187,11 @@ function formatTime(iso) {
 function handleEnter() {
   if (!props.source.data && !props.source.loading) return
   router.push(`/detail/${props.source.id}`)
+}
+
+// main.js 的 setWindowOpenHandler 会拦下 http 链接转交系统浏览器，这里不用额外处理
+function handleOpenDocs() {
+  window.open(props.source.docsUrl, '_blank')
 }
 
 async function handleRefresh() {
@@ -361,6 +376,17 @@ onBeforeUnmount(() => document.removeEventListener('click', hideContextMenu))
   overflow: hidden;
 }
 .info-url span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 可点击跳浏览器的网页地址 */
+.info-url--link {
+  cursor: pointer;
+  color: var(--color-primary);
+  transition: opacity 0.15s;
+  width: fit-content;
+  max-width: 100%;
+}
+.info-url--link:hover { opacity: 0.75; }
+.info-url--link:hover span { text-decoration: underline; }
 
 .info-file {
   display: flex;

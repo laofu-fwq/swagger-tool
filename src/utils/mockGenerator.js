@@ -79,6 +79,13 @@ function mockField(field) {
     if (field.children?.length) {
       return [mockFields(field.children), mockFields(field.children)]
     }
+    // 元素是基础类型时 children 为空（如 array<string>），
+    // 从类型名里取出元素类型造两个值，否则只能给个空数组
+    const inner = type.match(/^array<(.+)>$/)?.[1]
+    if (inner && inner !== 'any' && inner !== 'object') {
+      const item = { name: field.name, type: inner }
+      return [mockField(item), mockField(item)]
+    }
     return []
   }
 

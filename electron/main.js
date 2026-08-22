@@ -14,6 +14,9 @@ function createWindow() {
     minWidth: 900,
     minHeight: 600,
     title: 'Swagger 接口管理工具',
+    // 打包后 exe 自带图标，这里主要是让开发模式和窗口/任务栏图标一致。
+    // 放在 electron/ 下是因为该目录会被打进包里（见 package.json 的 build.files）
+    icon: path.join(__dirname, 'icon.png'),
     frame: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),

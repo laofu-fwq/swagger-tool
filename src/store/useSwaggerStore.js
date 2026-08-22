@@ -49,10 +49,11 @@ async function idbDelete(id) {
   } catch {}
 }
 
-// ── localStorage 只存轻量元数据（id / name / url / updatedAt / error）──
+// ── localStorage 只存轻量元数据（id / name / url / docsUrl / updatedAt / error）──
+// url 是文档 JSON 地址（刷新用），docsUrl 是 Swagger UI 网页地址（跳浏览器用），二者都可能为空
 function saveMeta(sources) {
-  const meta = sources.map(({ id, name, url, updatedAt, error }) => ({
-    id, name, url, updatedAt: updatedAt ?? null, error: error ?? null,
+  const meta = sources.map(({ id, name, url, docsUrl, updatedAt, error }) => ({
+    id, name, url, docsUrl: docsUrl ?? '', updatedAt: updatedAt ?? null, error: error ?? null,
   }))
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(meta))
@@ -75,7 +76,8 @@ export const useSwaggerStore = defineStore('swagger', () => {
   // 再在后台异步从 IndexedDB 填充（见 restoreDataFromIDB）
   const meta = loadMeta()
   const sources = ref(
-    meta.map((m) => ({ ...m, loading: false, error: m.error ?? null, data: null }))
+    // docsUrl 是后加的字段，老数据里没有，这里补默认值免得模板里到处判空
+    meta.map((m) => ({ ...m, docsUrl: m.docsUrl ?? '', loading: false, error: m.error ?? null, data: null }))
   )
   const layout = ref(localStorage.getItem('swagger_layout') || 'grid-3')
   // 变更记录：key 为 sourceId，value 为 diff 结果 + 时间
@@ -92,17 +94,20 @@ export const useSwaggerStore = defineStore('swagger', () => {
 
   // 只监听元数据字段，避免 data 大对象触发 localStorage 写入
   watch(
-    () => sources.value.map(({ id, name, url, updatedAt, error }) => ({
-      id, name, url, updatedAt, error,
+    () => sources.value.map(({ id, name, url, docsUrl, updatedAt, error }) => ({
+      id, name, url, docsUrl, updatedAt, error,
     })),
     () => saveMeta(sources.value),
     { deep: true }
   )
   watch(layout, (val) => localStorage.setItem('swagger_layout', val))
 
-  async function addSource({ name, url, jsonData }) {
+  async function addSource({ name, url, docsUrl, jsonData }) {
     const id = Date.now().toString()
-    const source = { id, name, url: url || '', updatedAt: null, loading: false, error: null, data: null }
+    const source = {
+      id, name, url: url || '', docsUrl: docsUrl || '',
+      updatedAt: null, loading: false, error: null, data: null,
+    }
     sources.value.push(source)
     await refreshSource(id, jsonData)
     return id
